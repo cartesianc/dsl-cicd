@@ -337,6 +337,29 @@ function Get-CandidateTreeHash($candidateRoot) {
   return Get-TreeHash $candidateRoot
 }
 
+function Get-ExposedModules($treeRoot) {
+  $cabal = Join-Path $treeRoot 'framework-sdk.cabal'
+  if (-not (Test-Path -LiteralPath $cabal)) { return @() }
+  $lines = Get-Content -LiteralPath $cabal
+  $inExposed = $false
+  $modules = @()
+  foreach ($line in $lines) {
+    if ($line -match '^\s*exposed-modules:') {
+      $inExposed = $true
+      $first = (($line -replace '^\s*exposed-modules:\s*', '').Trim())
+      if ($first.Length -gt 0) { $modules += $first }
+      continue
+    }
+    if ($inExposed -and $line -match '^\s*[a-zA-Z-]+:') {
+      $inExposed = $false
+    }
+    if ($inExposed) {
+      $candidate = (($line -replace '^\s*,\s*', '').Trim())
+      if ($candidate.Length -gt 0) { $modules += $candidate }
+    }
+  }
+  return @($modules | Sort-Object -Unique)
+}
 function Materialize-Candidate($manifest, $bootstrapRepo, $sdkRepo, $outDir) {
   Require-Path $outDir 'OutDir'
   $outFull = [System.IO.Path]::GetFullPath($outDir)
@@ -449,6 +472,11 @@ function Materialize-Candidate($manifest, $bootstrapRepo, $sdkRepo, $outDir) {
   $targetTreeBefore = Get-StringSha256 ($baselineHashItems -join "`n")
   $targetTreeAfter = Get-CandidateTreeHash $candidateRoot
 
+  $publicBefore = Get-ExposedModules $sdkRepo
+  $publicAfter = Get-ExposedModules $candidateRoot
+  $publicAdded = @($publicAfter | Where-Object { $publicBefore -notcontains $_ })
+  $publicRemoved = @($publicBefore | Where-Object { $publicAfter -notcontains $_ })
+  $publicStatus = if (($publicAdded.Count -eq 0) -and ($publicRemoved.Count -eq 0) -and (($publicAfter -join '|') -eq (($PublicModules | Sort-Object) -join '|'))) { 'unchanged' } else { 'changed' }
   $diffReport = [ordered]@{
     schema = 'sdk-lowering-diff-report.v1'
     source_commit = $commit
@@ -458,6 +486,7 @@ function Materialize-Candidate($manifest, $bootstrapRepo, $sdkRepo, $outDir) {
     target_tree_hash_after = $targetTreeAfter
     file_changes = [ordered]@{ added = @($added); modified = @($modified); removed = @($removed); unchanged = @($unchanged) }
     module_renames = @($moduleRenames)
+    public_api_changes = [ordered]@{ status = $publicStatus; exposed_modules_before = @($publicBefore); exposed_modules_after = @($publicAfter); added_modules = @($publicAdded); removed_modules = @($publicRemoved) }
     source_blob_hashes = $sourceHashes
     target_file_hashes = $targetHashes
     rewrite_rules_applied = @(To-Array $manifest.rewrite_rules | ForEach-Object { [string]$_.id } | Sort-Object -Unique)

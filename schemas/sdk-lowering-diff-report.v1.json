@@ -1,202 +1,241 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/cartesianc/dsl-sdk/schemas/sdk-lowering-diff-report.v1.json",
-  "title": "SDK Lowering Diff Report v1",
-  "type": "object",
-  "additionalProperties": false,
-  "required": [
-    "schema",
-    "source_commit",
-    "manifest_hash",
-    "lowering_program_version",
-    "target_tree_hash_before",
-    "target_tree_hash_after",
-    "file_changes",
-    "module_renames",
-    "source_blob_hashes",
-    "target_file_hashes",
-    "rewrite_rules_applied",
-    "sdk_owned_files_kept",
-    "forbidden_surface_scan",
-    "unmapped_source_candidates",
-    "unclaimed_target_files",
-    "gate_results"
-  ],
-  "properties": {
-    "schema": {
-      "const": "sdk-lowering-diff-report.v1"
-    },
-    "source_commit": {
-      "$ref": "#/$defs/git_sha"
-    },
-    "manifest_hash": {
-      "$ref": "#/$defs/sha256"
-    },
-    "lowering_program_version": {
-      "type": "string",
-      "minLength": 1
-    },
-    "target_tree_hash_before": {
-      "$ref": "#/$defs/sha256"
-    },
-    "target_tree_hash_after": {
-      "$ref": "#/$defs/sha256"
-    },
-    "file_changes": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "added",
-        "modified",
-        "removed",
-        "unchanged"
-      ],
-      "properties": {
-        "added": {
-          "$ref": "#/$defs/path_list"
-        },
-        "modified": {
-          "$ref": "#/$defs/path_list"
-        },
-        "removed": {
-          "$ref": "#/$defs/path_list"
-        },
-        "unchanged": {
-          "$ref": "#/$defs/path_list"
-        }
-      }
-    },
-    "module_renames": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "source_module",
-          "target_module"
-        ],
-        "properties": {
-          "source_module": {
-            "$ref": "#/$defs/module_name"
-          },
-          "target_module": {
-            "$ref": "#/$defs/module_name"
-          }
-        }
-      }
-    },
-    "source_blob_hashes": {
-      "$ref": "#/$defs/path_hashes"
-    },
-    "target_file_hashes": {
-      "$ref": "#/$defs/path_hashes"
-    },
-    "rewrite_rules_applied": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/identifier"
-      },
-      "uniqueItems": true
-    },
-    "sdk_owned_files_kept": {
-      "$ref": "#/$defs/path_list"
-    },
-    "forbidden_surface_scan": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "status",
-        "findings"
-      ],
-      "properties": {
-        "status": {
-          "enum": [
-            "passed",
-            "failed"
-          ]
-        },
-        "findings": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        }
-      }
-    },
-    "unmapped_source_candidates": {
-      "$ref": "#/$defs/path_list"
-    },
-    "unclaimed_target_files": {
-      "$ref": "#/$defs/path_list"
-    },
-    "gate_results": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/gate_result"
-      },
-      "minItems": 1
-    }
-  },
-  "$defs": {
-    "git_sha": {
-      "type": "string",
-      "pattern": "^[0-9a-f]{40}$"
-    },
-    "sha256": {
-      "type": "string",
-      "pattern": "^[0-9a-f]{64}$"
-    },
-    "identifier": {
-      "type": "string",
-      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
-    },
-    "module_name": {
-      "type": "string",
-      "pattern": "^[A-Z][A-Za-z0-9_]*(\\.[A-Z][A-Za-z0-9_]*)*$"
-    },
-    "repo_path": {
-      "type": "string",
-      "minLength": 1,
-      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(^|/)\\.\\.(/|$))(?!.*(^|/)(\\.git|\\.stack-work(-codex)?|framework-sdk|dist|dist-newstyle|\\.generated|\\.codex|\\.agents)(/|$))[A-Za-z0-9._/-]+$"
-    },
-    "path_list": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/repo_path"
-      },
-      "uniqueItems": true
-    },
-    "path_hashes": {
-      "type": "object",
-      "propertyNames": {
-        "$ref": "#/$defs/repo_path"
-      },
-      "additionalProperties": {
-        "$ref": "#/$defs/sha256"
-      }
-    },
-    "gate_result": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "name",
-        "status",
-        "log_path"
-      ],
-      "properties": {
-        "name": {
-          "$ref": "#/$defs/identifier"
-        },
-        "status": {
-          "enum": [
-            "passed",
-            "failed"
-          ]
-        },
-        "log_path": {
-          "$ref": "#/$defs/repo_path"
-        }
-      }
-    }
-  }
+    "$schema":  "https://json-schema.org/draft/2020-12/schema",
+    "$id":  "https://github.com/cartesianc/dsl-sdk/schemas/sdk-lowering-diff-report.v1.json",
+    "title":  "SDK Lowering Diff Report v1",
+    "type":  "object",
+    "additionalProperties":  false,
+    "required":  [
+                     "schema",
+                     "source_commit",
+                     "manifest_hash",
+                     "lowering_program_version",
+                     "target_tree_hash_before",
+                     "target_tree_hash_after",
+                     "file_changes",
+                     "module_renames",
+                     "public_api_changes",
+                     "source_blob_hashes",
+                     "target_file_hashes",
+                     "rewrite_rules_applied",
+                     "sdk_owned_files_kept",
+                     "forbidden_surface_scan",
+                     "unmapped_source_candidates",
+                     "unclaimed_target_files",
+                     "gate_results"
+                 ],
+    "properties":  {
+                       "schema":  {
+                                      "const":  "sdk-lowering-diff-report.v1"
+                                  },
+                       "source_commit":  {
+                                             "$ref":  "#/$defs/git_sha"
+                                         },
+                       "manifest_hash":  {
+                                             "$ref":  "#/$defs/sha256"
+                                         },
+                       "lowering_program_version":  {
+                                                        "type":  "string",
+                                                        "minLength":  1
+                                                    },
+                       "target_tree_hash_before":  {
+                                                       "$ref":  "#/$defs/sha256"
+                                                   },
+                       "target_tree_hash_after":  {
+                                                      "$ref":  "#/$defs/sha256"
+                                                  },
+                       "file_changes":  {
+                                            "type":  "object",
+                                            "additionalProperties":  false,
+                                            "required":  [
+                                                             "added",
+                                                             "modified",
+                                                             "removed",
+                                                             "unchanged"
+                                                         ],
+                                            "properties":  {
+                                                               "added":  {
+                                                                             "$ref":  "#/$defs/path_list"
+                                                                         },
+                                                               "modified":  {
+                                                                                "$ref":  "#/$defs/path_list"
+                                                                            },
+                                                               "removed":  {
+                                                                               "$ref":  "#/$defs/path_list"
+                                                                           },
+                                                               "unchanged":  {
+                                                                                 "$ref":  "#/$defs/path_list"
+                                                                             }
+                                                           }
+                                        },
+                       "module_renames":  {
+                                              "type":  "array",
+                                              "items":  {
+                                                            "type":  "object",
+                                                            "additionalProperties":  false,
+                                                            "required":  [
+                                                                             "source_module",
+                                                                             "target_module"
+                                                                         ],
+                                                            "properties":  {
+                                                                               "source_module":  {
+                                                                                                     "$ref":  "#/$defs/module_name"
+                                                                                                 },
+                                                                               "target_module":  {
+                                                                                                     "$ref":  "#/$defs/module_name"
+                                                                                                 }
+                                                                           }
+                                                        }
+                                          },
+                       "source_blob_hashes":  {
+                                                  "$ref":  "#/$defs/path_hashes"
+                                              },
+                       "target_file_hashes":  {
+                                                  "$ref":  "#/$defs/path_hashes"
+                                              },
+                       "rewrite_rules_applied":  {
+                                                     "type":  "array",
+                                                     "items":  {
+                                                                   "$ref":  "#/$defs/identifier"
+                                                               },
+                                                     "uniqueItems":  true
+                                                 },
+                       "sdk_owned_files_kept":  {
+                                                    "$ref":  "#/$defs/path_list"
+                                                },
+                       "forbidden_surface_scan":  {
+                                                      "type":  "object",
+                                                      "additionalProperties":  false,
+                                                      "required":  [
+                                                                       "status",
+                                                                       "findings"
+                                                                   ],
+                                                      "properties":  {
+                                                                         "status":  {
+                                                                                        "enum":  [
+                                                                                                     "passed",
+                                                                                                     "failed"
+                                                                                                 ]
+                                                                                    },
+                                                                         "findings":  {
+                                                                                          "type":  "array",
+                                                                                          "items":  {
+                                                                                                        "type":  "string"
+                                                                                                    }
+                                                                                      }
+                                                                     }
+                                                  },
+                       "unmapped_source_candidates":  {
+                                                          "$ref":  "#/$defs/path_list"
+                                                      },
+                       "unclaimed_target_files":  {
+                                                      "$ref":  "#/$defs/path_list"
+                                                  },
+                       "gate_results":  {
+                                            "type":  "array",
+                                            "items":  {
+                                                          "$ref":  "#/$defs/gate_result"
+                                                      },
+                                            "minItems":  1
+                                        },
+                       "public_api_changes":  {
+                                                  "type":  "object",
+                                                  "additionalProperties":  false,
+                                                  "required":  [
+                                                                   "status",
+                                                                   "exposed_modules_before",
+                                                                   "exposed_modules_after",
+                                                                   "added_modules",
+                                                                   "removed_modules"
+                                                               ],
+                                                  "properties":  {
+                                                                     "status":  {
+                                                                                    "enum":  [
+                                                                                                 "unchanged",
+                                                                                                 "changed"
+                                                                                             ]
+                                                                                },
+                                                                     "exposed_modules_before":  {
+                                                                                                    "$ref":  "#/$defs/module_list"
+                                                                                                },
+                                                                     "exposed_modules_after":  {
+                                                                                                   "$ref":  "#/$defs/module_list"
+                                                                                               },
+                                                                     "added_modules":  {
+                                                                                           "$ref":  "#/$defs/module_list"
+                                                                                       },
+                                                                     "removed_modules":  {
+                                                                                             "$ref":  "#/$defs/module_list"
+                                                                                         }
+                                                                 }
+                                              }
+                   },
+    "$defs":  {
+                  "git_sha":  {
+                                  "type":  "string",
+                                  "pattern":  "^[0-9a-f]{40}$"
+                              },
+                  "sha256":  {
+                                 "type":  "string",
+                                 "pattern":  "^[0-9a-f]{64}$"
+                             },
+                  "identifier":  {
+                                     "type":  "string",
+                                     "pattern":  "^[A-Za-z][A-Za-z0-9_.-]*$"
+                                 },
+                  "module_name":  {
+                                      "type":  "string",
+                                      "pattern":  "^[A-Z][A-Za-z0-9_]*(\\.[A-Z][A-Za-z0-9_]*)*$"
+                                  },
+                  "repo_path":  {
+                                    "type":  "string",
+                                    "minLength":  1,
+                                    "pattern":  "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(^|/)\\.\\.(/|$))(?!.*(^|/)(\\.git|\\.stack-work(-codex)?|framework-sdk|dist|dist-newstyle|\\.generated|\\.codex|\\.agents)(/|$))[A-Za-z0-9._/-]+$"
+                                },
+                  "path_list":  {
+                                    "type":  "array",
+                                    "items":  {
+                                                  "$ref":  "#/$defs/repo_path"
+                                              },
+                                    "uniqueItems":  true
+                                },
+                  "path_hashes":  {
+                                      "type":  "object",
+                                      "propertyNames":  {
+                                                            "$ref":  "#/$defs/repo_path"
+                                                        },
+                                      "additionalProperties":  {
+                                                                   "$ref":  "#/$defs/sha256"
+                                                               }
+                                  },
+                  "gate_result":  {
+                                      "type":  "object",
+                                      "additionalProperties":  false,
+                                      "required":  [
+                                                       "name",
+                                                       "status",
+                                                       "log_path"
+                                                   ],
+                                      "properties":  {
+                                                         "name":  {
+                                                                      "$ref":  "#/$defs/identifier"
+                                                                  },
+                                                         "status":  {
+                                                                        "enum":  [
+                                                                                     "passed",
+                                                                                     "failed"
+                                                                                 ]
+                                                                    },
+                                                         "log_path":  {
+                                                                          "$ref":  "#/$defs/repo_path"
+                                                                      }
+                                                     }
+                                  },
+                  "module_list":  {
+                                      "type":  "array",
+                                      "items":  {
+                                                    "$ref":  "#/$defs/module_name"
+                                                },
+                                      "uniqueItems":  true
+                                  }
+              }
 }
