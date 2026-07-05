@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cartesianc/dsl-sdk/schemas/sdk-lowering-manifest.v1.json",
+  "title": "SDK Lowering Manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "identity",
+    "source",
+    "target",
+    "module_mapping",
+    "rewrite_rules",
+    "surface_guard",
+    "evidence"
+  ],
+  "properties": {
+    "schema": {
+      "const": "sdk-lowering-manifest.v1"
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifest_version",
+        "lowering_program_version",
+        "sdk_package_name",
+        "expected_public_modules"
+      ],
+      "properties": {
+        "manifest_version": {
+          "const": "v1"
+        },
+        "lowering_program_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sdk_package_name": {
+          "const": "framework-sdk"
+        },
+        "expected_public_modules": {
+          "$ref": "#/$defs/sdk_public_modules"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bootstrap_repo_url",
+        "bootstrap_commit",
+        "source_snapshot_policy",
+        "tracked_source_allowlist",
+        "forbidden_source_paths"
+      ],
+      "properties": {
+        "bootstrap_repo_url": {
+          "type": "string",
+          "pattern": "^https://github\\.com/cartesianc/dsl-bootstrap(\\.git)?$"
+        },
+        "bootstrap_commit": {
+          "$ref": "#/$defs/git_sha"
+        },
+        "source_snapshot_policy": {
+          "enum": [
+            "git-archive",
+            "git-show-allowlist"
+          ]
+        },
+        "tracked_source_allowlist": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/repo_path"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "forbidden_source_paths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/repo_path"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sdk_repo_url",
+        "target_tree_policy",
+        "target_files",
+        "sdk_owned_template_files",
+        "generated_files"
+      ],
+      "properties": {
+        "sdk_repo_url": {
+          "type": "string",
+          "pattern": "^https://github\\.com/cartesianc/dsl-sdk(\\.git)?$"
+        },
+        "target_tree_policy": {
+          "enum": [
+            "clean-target-directory",
+            "replace-sdk-worktree-after-gate"
+          ]
+        },
+        "target_files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/repo_path"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "sdk_owned_template_files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/repo_path"
+          },
+          "uniqueItems": true
+        },
+        "generated_files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/repo_path"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "module_mapping": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_module",
+          "target_module",
+          "source_path",
+          "target_path",
+          "rewrite_rule_id",
+          "export_policy"
+        ],
+        "properties": {
+          "source_module": {
+            "$ref": "#/$defs/module_name"
+          },
+          "target_module": {
+            "$ref": "#/$defs/module_name"
+          },
+          "source_path": {
+            "$ref": "#/$defs/repo_path"
+          },
+          "target_path": {
+            "$ref": "#/$defs/repo_path"
+          },
+          "rewrite_rule_id": {
+            "$ref": "#/$defs/identifier"
+          },
+          "export_policy": {
+            "enum": [
+              "public-facade",
+              "internal-implementation",
+              "runtime-support",
+              "sdk-owned-adapter"
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "rewrite_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "mode",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/identifier"
+          },
+          "kind": {
+            "enum": [
+              "module-header",
+              "import-module",
+              "qualified-import-module",
+              "symbol-allowlist"
+            ]
+          },
+          "mode": {
+            "enum": [
+              "exact-module",
+              "exact-path",
+              "bounded-prefix"
+            ]
+          },
+          "from": {
+            "$ref": "#/$defs/rewrite_literal"
+          },
+          "to": {
+            "$ref": "#/$defs/rewrite_literal"
+          }
+        },
+        "not": {
+          "anyOf": [
+            { "required": ["command"] },
+            { "required": ["script"] },
+            { "required": ["shell"] },
+            { "required": ["postprocess"] },
+            { "required": ["eval"] },
+            { "required": ["regex"] },
+            { "required": ["glob"] },
+            { "required": ["capture"] }
+          ]
+        }
+      }
+    },
+    "surface_guard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exposed_modules_exact",
+        "forbidden_public_prefixes",
+        "forbidden_public_terms"
+      ],
+      "properties": {
+        "exposed_modules_exact": {
+          "$ref": "#/$defs/sdk_public_modules"
+        },
+        "forbidden_public_prefixes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "forbidden_public_terms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required_bootstrap_gates",
+        "required_sdk_gates",
+        "diff_report_path",
+        "provenance_record_path"
+      ],
+      "properties": {
+        "required_bootstrap_gates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "required_sdk_gates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "diff_report_path": {
+          "$ref": "#/$defs/repo_path"
+        },
+        "provenance_record_path": {
+          "$ref": "#/$defs/repo_path"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "git_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+    },
+    "module_name": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z0-9_]*(\\.[A-Z][A-Za-z0-9_]*)*$"
+    },
+    "repo_path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(^|/)\\.\\.(/|$))(?!.*(^|/)(\\.git|\\.stack-work(-codex)?|framework-sdk|dist|dist-newstyle|\\.generated|\\.codex|\\.agents)(/|$))[A-Za-z0-9._/-]+$"
+    },
+    "rewrite_literal": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_./-]+$",
+      "not": {
+        "anyOf": [
+          { "pattern": "\\.\\." },
+          { "pattern": "[*?\\[\\]{}()$^|`;&<>]" }
+        ]
+      }
+    },
+    "sdk_public_modules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/module_name"
+      },
+      "minItems": 6,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "allOf": [
+        { "contains": { "const": "Framework.App" } },
+        { "contains": { "const": "Framework.Ast" } },
+        { "contains": { "const": "Framework.Business" } },
+        { "contains": { "const": "Framework.Handler" } },
+        { "contains": { "const": "Framework.Diagnosis" } },
+        { "contains": { "const": "Framework.Visualization" } }
+      ]
+    }
+  }
+}

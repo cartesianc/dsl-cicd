@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/cartesianc/dsl-sdk/schemas/sdk-lowering-evidence.v1.json",
+  "title": "SDK Lowering Evidence v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "status",
+    "source_commit",
+    "manifest_hash",
+    "lowering_program_version",
+    "claims"
+  ],
+  "properties": {
+    "schema": {
+      "const": "sdk-lowering-evidence.v1"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "failed"
+      ]
+    },
+    "source_commit": {
+      "$ref": "#/$defs/git_sha"
+    },
+    "manifest_hash": {
+      "$ref": "#/$defs/sha256"
+    },
+    "lowering_program_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claims": {
+      "type": "array",
+      "minItems": 11,
+      "maxItems": 11,
+      "allOf": [
+        { "contains": { "type": "object", "properties": { "claim": { "const": "sdk-lowering-manifest-schema-cataloged" } }, "required": ["claim"] } },
+        { "contains": { "type": "object", "properties": { "claim": { "const": "sdk-lowering-source-tracked-clean" } }, "required": ["claim"] } },
+        { "contains": { "type": "object", "properties": { "claim": { "const": "sdk-lowering-public-surface-selected" } }, "required": ["claim"] } },
+        { "contains": { "type": "object", "properties": { "claim": { "const": "sdk-lowering-module-mapping-complete" } }, "required": ["claim"] } },
+        { "contains": { "type": "object", "properties": { "claim": { "const": "sdk-lowering-no-unmapped-sdk-source" } }, "required": ["claim"] } },
+        { "contains": { "type": "object", "properties": { "claim": { "const": "sdk-lowering-materialization-report-complete" } }, "required": ["claim"] } },
+        { "contains": { "type": "object", "properties": { "claim": { "const": "sdk-lowering-forbidden-surface-clean" } }, "required": ["claim"] } },
+        { "contains": { "type": "object", "properties": { "claim": { "const": "sdk-lowering-provenance-exact" } }, "required": ["claim"] } },
+        { "contains": { "type": "object", "properties": { "claim": { "const": "sdk-lowering-sdk-gate-passed" } }, "required": ["claim"] } },
+        { "contains": { "type": "object", "properties": { "claim": { "const": "sdk-lowering-second-run-stable" } }, "required": ["claim"] } },
+        { "contains": { "type": "object", "properties": { "claim": { "const": "sdk-lowering-claim-manifest-synced" } }, "required": ["claim"] } }
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "claim",
+          "status",
+          "expected",
+          "observed",
+          "artifact"
+        ],
+        "properties": {
+          "claim": {
+            "enum": [
+              "sdk-lowering-manifest-schema-cataloged",
+              "sdk-lowering-source-tracked-clean",
+              "sdk-lowering-public-surface-selected",
+              "sdk-lowering-module-mapping-complete",
+              "sdk-lowering-no-unmapped-sdk-source",
+              "sdk-lowering-materialization-report-complete",
+              "sdk-lowering-forbidden-surface-clean",
+              "sdk-lowering-provenance-exact",
+              "sdk-lowering-sdk-gate-passed",
+              "sdk-lowering-second-run-stable",
+              "sdk-lowering-claim-manifest-synced"
+            ]
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "failed"
+            ]
+          },
+          "expected": {
+            "type": "string",
+            "minLength": 1
+          },
+          "observed": {
+            "type": "string",
+            "minLength": 1
+          },
+          "artifact": {
+            "$ref": "#/$defs/artifact_ref"
+          },
+          "risk": {
+            "type": "string"
+          },
+          "nextAction": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "git_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "repo_path": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(^|/)\\.\\.(/|$))(?!.*(^|/)(\\.git|\\.stack-work(-codex)?|framework-sdk|dist|dist-newstyle|\\.generated|\\.codex|\\.agents)(/|$))[A-Za-z0-9._/-]+$"
+    },
+    "artifact_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/repo_path"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    }
+  }
+}
