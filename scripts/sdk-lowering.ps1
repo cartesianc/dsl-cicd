@@ -277,7 +277,7 @@ function Ensure-Parent($path) {
 
 function Write-Text($path, $content) {
   Ensure-Parent $path
-  Set-Content -Encoding ASCII -LiteralPath $path -Value $content
+  Set-Content -Encoding ASCII -NoNewline -LiteralPath $path -Value $content
 }
 
 function Copy-Template($sdkRepo, $relative, $candidateRoot) {
