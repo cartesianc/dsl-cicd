@@ -31,4 +31,4 @@ concrete file-materialization backend; the SDK-authored plan is the semantic
 self-hosting proof for the workflow shape.
 
 See `docs/operators/sdk-lowering.md` for the operator runbook and
-`docs/self-hosting.md` for the self-hosting boundary.
+`docs/self-hosting.md` for the canonical SDK lowering self-hosting agent guide.

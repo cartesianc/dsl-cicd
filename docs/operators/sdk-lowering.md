@@ -6,6 +6,8 @@
 invent semantic rules that are absent from the bootstrap business expression or
 the reviewed manifest.
 
+The canonical self-hosting agent guide is `docs/self-hosting.md`.
+
 The repository now has two cooperating layers:
 
 - `scripts/sdk-lowering.ps1` is the concrete handler/backend that validates,
