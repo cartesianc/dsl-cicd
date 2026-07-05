@@ -6,6 +6,13 @@
 invent semantic rules that are absent from the bootstrap business expression or
 the reviewed manifest.
 
+The repository now has two cooperating layers:
+
+- `scripts/sdk-lowering.ps1` is the concrete handler/backend that validates,
+  materializes, gates, and records candidate SDK trees.
+- `app/SdkLoweringPlan.hs` is the SDK-authored CI/CD workflow program compiled
+  against the newly lowered `../dsl-sdk` public surface.
+
 ## Required Inputs
 
 - `dsl-bootstrap` repository containing the reviewed bootstrap commit.
@@ -52,6 +59,17 @@ the reviewed manifest.
 
 5. Run `scripts\check-sdk.cmd` in the replaced SDK root and save the log beside
    the lowering reports.
+
+6. Run the SDK-authored self-hosting proof.
+
+   ```powershell
+   .\scripts\check-self-host.cmd
+   ```
+
+   This builds `dsl-cicd` against `../dsl-sdk`, runs
+   `dsl-cicd-sdk-lowering-plan`, and requires `SdkLoweringEvidencePassedFact`.
+   It proves the CI/CD workflow program can be expressed by the newly lowered SDK
+   public DSL. It does not replace the concrete materialization backend yet.
 
 ## Guardrails
 

@@ -1,0 +1,8 @@
+snapshot: ghc-9.6.7
+
+packages:
+- .
+- ../dsl-sdk
+
+ghc-options:
+  "$everything": -fwrite-ide-info
